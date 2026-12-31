@@ -132,6 +132,43 @@ void main() {
       expect(await repository.listMemories(mossId), hasLength(1));
     });
 
+    test('persists keepsake kinds for memories', () async {
+      final memorialId = await repository.saveMemorial(
+        Memorial(name: 'Juniper'),
+      );
+      const expectedKinds = ['story', 'letter', 'recipe', 'note'];
+
+      for (final kind in expectedKinds) {
+        await repository.saveMemory(
+          MemoryEntry.fromMap({
+            'memorial_id': memorialId,
+            'title': 'A $kind',
+            'occurred_on': '2024-06-01T00:00:00.000',
+            'body': 'A keepsake.',
+            'kind': kind,
+          }),
+        );
+      }
+
+      final memories = await repository.listMemories(memorialId);
+      expect(
+        memories.map((entry) => entry.toMap()['kind']).toList(),
+        expectedKinds,
+      );
+    });
+
+    test('unknown keepsake kinds fall back to story', () {
+      final entry = MemoryEntry.fromMap({
+        'memorial_id': 1,
+        'title': 'A keepsake',
+        'occurred_on': '2024-06-01T00:00:00.000',
+        'body': 'A memory.',
+        'kind': 'future-kind',
+      });
+
+      expect(entry.toMap()['kind'], 'story');
+    });
+
     test('deletes a memorial and cascades to its memories', () async {
       final memorialId = await repository.saveMemorial(
         Memorial(name: 'Juniper'),
@@ -194,5 +231,63 @@ void main() {
     expect(memories, hasLength(1));
     expect(memories.single.title, 'First spring');
     expect(memories.single.body, 'We watched the flowers open.');
+  });
+
+  test('migrates version-one memories to the story keepsake kind', () async {
+    final databaseFile = await _createUniqueDatabaseFile();
+    addTearDown(() async {
+      if (await databaseFile.exists()) {
+        await databaseFile.delete();
+      }
+    });
+
+    final legacyDatabase = await databaseFactory.openDatabase(
+      databaseFile.path,
+      options: OpenDatabaseOptions(
+        version: 1,
+        onCreate: (database, version) async {
+          await database.execute('''
+            CREATE TABLE memorials (
+              id INTEGER PRIMARY KEY AUTOINCREMENT,
+              name TEXT NOT NULL,
+              species_or_breed TEXT,
+              birth_date TEXT,
+              death_date TEXT,
+              remembrance TEXT
+            )
+          ''');
+          await database.execute('''
+            CREATE TABLE memories (
+              id INTEGER PRIMARY KEY AUTOINCREMENT,
+              memorial_id INTEGER NOT NULL,
+              title TEXT NOT NULL,
+              occurred_on TEXT NOT NULL,
+              body TEXT NOT NULL,
+              FOREIGN KEY (memorial_id) REFERENCES memorials (id) ON DELETE CASCADE
+            )
+          ''');
+          await database.insert('memorials', {'id': 7, 'name': 'Juniper'});
+          await database.insert('memories', {
+            'id': 11,
+            'memorial_id': 7,
+            'title': 'A quiet morning',
+            'occurred_on': '2024-06-01T00:00:00.000',
+            'body': 'We watched the rain.',
+          });
+        },
+      ),
+    );
+    await legacyDatabase.close();
+
+    final repository = await SqfliteJournalRepository.open(
+      databasePath: databaseFile.path,
+    );
+    try {
+      final entry = (await repository.listMemories(7)).single;
+      expect(entry.title, 'A quiet morning');
+      expect(entry.toMap()['kind'], 'story');
+    } finally {
+      await repository.close();
+    }
   });
 }
