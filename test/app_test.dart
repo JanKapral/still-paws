@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:still_here/app.dart';
 
+import 'support/fake_journal_repository.dart';
+
 void main() {
   test('bundles the Figma illustrations', () async {
     for (final path in [
@@ -16,7 +18,7 @@ void main() {
   });
 
   testWidgets('starts with an empty garden', (WidgetTester tester) async {
-    await tester.pumpWidget(const StillHereApp());
+    await tester.pumpWidget(StillHereApp(repository: FakeJournalRepository()));
     await tester.pumpAndSettle();
 
     expect(find.text('The garden'), findsOneWidget);
