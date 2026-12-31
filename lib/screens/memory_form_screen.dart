@@ -104,7 +104,16 @@ class _MemoryFormScreenState extends State<MemoryFormScreen> {
       ),
     );
     if (shouldDelete != true) return;
-    await widget.repository.deleteMemory(entry.id!);
+    try {
+      await widget.repository.deleteMemory(entry.id!);
+    } catch (_) {
+      if (mounted) {
+        setState(
+          () => _saveError = 'Could not delete your memory. Please try again.',
+        );
+      }
+      return;
+    }
     if (mounted) Navigator.of(context).pop();
   }
 
