@@ -251,6 +251,45 @@ void main() {
     }
   });
 
+  testWidgets('editing a memory preserves its keepsake kind', (tester) async {
+    await useReferenceViewport(tester);
+    final repository = FakeJournalRepository()
+      ..memorials.add(const Memorial(id: 7, name: 'Juniper'))
+      ..memories.add(
+        MemoryEntry(
+          id: 1,
+          memorialId: 7,
+          title: 'A letter',
+          occurredOn: DateTime(2024, 8, 11),
+          body: 'Words for Juniper.',
+          kind: MemoryKind.letter,
+        ),
+      );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MemoryBookScreen(
+          repository: repository,
+          memorial: repository.memorials.single,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('A letter'));
+    await tester.tap(find.text('A letter'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('memory-title-field')),
+      'A longer letter',
+    );
+    await scrollFormTo(tester, find.text('Save memory'));
+    await tester.tap(find.text('Save memory'));
+    await tester.pumpAndSettle();
+
+    expect(repository.memories.single.title, 'A longer letter');
+    expect(repository.memories.single.kind, MemoryKind.letter);
+  });
+
   testWidgets('edits and deletes a memory after confirmation', (tester) async {
     await useReferenceViewport(tester);
     final repository = FakeJournalRepository()
