@@ -51,7 +51,7 @@ void main() {
     await tester.ensureVisible(find.text('Leave a flower'));
     await tester.tap(find.text('Leave a flower'));
     await tester.pumpAndSettle();
-    expect(find.text('A daisy for Juniper'), findsOneWidget);
+    expect(find.text('A flower for Juniper'), findsOneWidget);
     expect(find.text('Return to the garden'), findsOneWidget);
     await tester.tap(find.text('Return to the garden'));
     await tester.pumpAndSettle();
@@ -61,7 +61,7 @@ void main() {
     await tester.tap(find.text('Read memories'));
     await tester.pumpAndSettle();
     expect(find.text('Memory book'), findsOneWidget);
-    expect(find.text('Keepsakes for Juniper'), findsOneWidget);
+    expect(find.text("JUNIPER'S KEEPSAKES"), findsOneWidget);
   });
 
   testWidgets('shows a graceful unavailable state for a missing memorial', (

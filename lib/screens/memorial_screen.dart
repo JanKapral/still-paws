@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/journal_repository.dart';
 import '../models/memorial.dart';
-import '../theme/app_theme.dart';
+import '../widgets/memorial_artwork.dart';
 import 'flower_confirmation_screen.dart';
 import 'memorial_form_screen.dart';
 import 'memory_book_screen.dart';
@@ -149,7 +149,7 @@ class _MemorialDetails extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _MemorialArtwork(name: memorial.name),
+          MemorialArtwork(name: memorial.name),
           const SizedBox(height: 24),
           Center(child: Text(memorial.name, style: textTheme.displaySmall)),
           if (memorial.speciesOrBreed?.trim().isNotEmpty ?? false) ...[
@@ -241,61 +241,6 @@ class _MemorialDetails extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _MemorialArtwork extends StatelessWidget {
-  const _MemorialArtwork({required this.name});
-
-  final String name;
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final width = constraints.maxWidth;
-        return ClipRRect(
-          borderRadius: BorderRadius.circular(22),
-          child: AspectRatio(
-            aspectRatio: 1,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                Image.asset(
-                  'assets/images/memorial_scene.png',
-                  fit: BoxFit.cover,
-                  excludeFromSemantics: true,
-                ),
-                Positioned(
-                  top: width * .50,
-                  left: width * .24,
-                  right: width * .24,
-                  height: width * .12,
-                  child: Container(
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFEAD6A5),
-                      borderRadius: BorderRadius.circular(5),
-                    ),
-                    child: Text(
-                      name.toUpperCase(),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppTheme.ink,
-                        fontFamily: 'serif',
-                        fontSize: 16,
-                        letterSpacing: 2,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
     );
   }
 }

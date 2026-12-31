@@ -51,7 +51,7 @@ class _MemoryBookScreenState extends State<MemoryBookScreen> {
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Memory book')),
+      appBar: AppBar(),
       body: SafeArea(
         child: FutureBuilder<List<MemoryEntry>>(
           future: _memories,
@@ -87,11 +87,16 @@ class _MemoryBookScreenState extends State<MemoryBookScreen> {
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
               children: [
                 Text(
-                  'Keepsakes for ${widget.memorial.name}',
-                  style: textTheme.headlineSmall,
+                  "${widget.memorial.name.toUpperCase()}'S KEEPSAKES",
+                  style: textTheme.labelSmall,
                 ),
+                const SizedBox(height: 8),
+                Text('Memory book', style: textTheme.displaySmall),
                 const SizedBox(height: 6),
-                Text('Little moments kept close.', style: textTheme.bodyLarge),
+                Text(
+                  'The little things I never want to forget.',
+                  style: textTheme.bodyLarge,
+                ),
                 const SizedBox(height: 18),
                 ClipRRect(
                   borderRadius: BorderRadius.circular(20),

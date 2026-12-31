@@ -85,3 +85,37 @@ flutter analyze
 Analyzing jankapral-animated-guacamole...
 No issues found! (ran in 3.8s)
 ```
+
+## Review Round 2: Figma Fidelity
+
+Updated the memory book to show a dynamic pet keepsakes label, “Memory book” heading, and the reference subtitle “The little things I never want to forget.” Updated the flower screen to use the woodland memorial stone with the selected pet's name over the engraving, a flower tribute message, and the primary “Return to the garden” action before “Read memories.” Extracted the memorial artwork into a shared widget so both memorial and flower screens use the same dynamic engraving overlay. Kept the sleeping-pet artwork in the memory book and retained the Round 1 retry/error behavior.
+
+Widget tests now check the reference copy, memorial-scene artwork, dynamic engraving (including absence of “MAPLE” for Juniper), action styling/order, and memory book content after navigating from the flower screen.
+
+### Verification
+
+Exact focused test command:
+
+```bash
+flutter test --reporter expanded test/screens/memory_book_screen_test.dart test/screens/flower_confirmation_screen_test.dart test/screens/memorial_screen_test.dart
+```
+
+Exact output:
+
+```text
+00:00 +0: loading /Users/honza/Code/copilot-worktrees/still-paws/jankapral-animated-guacamole/test/screens/memory_book_screen_test.dart
+00:00 +0: /Users/honza/Code/copilot-worktrees/still-paws/jankapral-animated-guacamole/test/screens/memory_book_screen_test.dart: empty memory book invites an entry
+00:00 +1: /Users/honza/Code/copilot-worktrees/still-paws/jankapral-animated-guacamole/test/screens/flower_confirmation_screen_test.dart: shows pet-named confirmation and reads same pet memories
+00:00 +2: /Users/honza/Code/copilot-worktrees/still-paws/jankapral-animated-guacamole/test/screens/flower_confirmation_screen_test.dart: shows pet-named confirmation and reads same pet memories
+00:00 +3: /Users/honza/Code/copilot-worktrees/still-paws/jankapral-animated-guacamole/test/screens/flower_confirmation_screen_test.dart: shows pet-named confirmation and reads same pet memories
+00:00 +4: /Users/honza/Code/copilot-worktrees/still-paws/jankapral-animated-guacamole/test/screens/memory_book_screen_test.dart: adds a dated memory and validates required fields
+00:00 +5: /Users/honza/Code/copilot-worktrees/still-paws/jankapral-animated-guacamole/test/screens/memory_book_screen_test.dart: adds a dated memory and validates required fields
+00:00 +6: /Users/honza/Code/copilot-worktrees/still-paws/jankapral-animated-guacamole/test/screens/memory_book_screen_test.dart: adds a dated memory and validates required fields
+00:00 +7: /Users/honza/Code/copilot-worktrees/still-paws/jankapral-animated-guacamole/test/screens/memory_book_screen_test.dart: adds a dated memory and validates required fields
+00:00 +8: /Users/honza/Code/copilot-worktrees/still-paws/jankapral-animated-guacamole/test/screens/memory_book_screen_test.dart: edits and deletes a memory after confirmation
+00:01 +9: /Users/honza/Code/copilot-worktrees/still-paws/jankapral-animated-guacamole/test/screens/memory_book_screen_test.dart: failed deletion shows an error and keeps entry for retry
+00:01 +10: /Users/honza/Code/copilot-worktrees/still-paws/jankapral-animated-guacamole/test/screens/memory_book_screen_test.dart: one pet memories never appear in another pet book
+00:01 +11: All tests passed!
+```
+
+The full Flutter test suite also passed (28 tests). `flutter analyze` passed with no issues.

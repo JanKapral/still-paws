@@ -29,8 +29,12 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    expect(find.text("JUNIPER'S KEEPSAKES"), findsOneWidget);
     expect(find.text('Memory book'), findsOneWidget);
-    expect(find.text('Keepsakes for Juniper'), findsOneWidget);
+    expect(
+      find.text('The little things I never want to forget.'),
+      findsOneWidget,
+    );
     expect(find.text('No memories yet.'), findsOneWidget);
     expect(find.text('Add a memory'), findsOneWidget);
   });

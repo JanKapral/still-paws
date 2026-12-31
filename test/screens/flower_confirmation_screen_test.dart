@@ -41,7 +41,38 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('A daisy for Juniper'), findsOneWidget);
+    expect(find.text('A flower for Juniper'), findsOneWidget);
+    expect(find.text('A small flower for a life so loved.'), findsOneWidget);
+    expect(find.text('JUNIPER'), findsOneWidget);
+    expect(find.text('MAPLE'), findsNothing);
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Image &&
+            widget.image is AssetImage &&
+            (widget.image as AssetImage).assetName ==
+                'assets/images/memorial_scene.png',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.ancestor(
+        of: find.text('Return to the garden'),
+        matching: find.byType(ElevatedButton),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.ancestor(
+        of: find.text('Read memories'),
+        matching: find.byType(OutlinedButton),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      tester.getCenter(find.text('Return to the garden')).dy,
+      lessThan(tester.getCenter(find.text('Read memories')).dy),
+    );
     expect(find.text('Return to the garden'), findsOneWidget);
     expect(find.text('Read memories'), findsOneWidget);
 
@@ -49,7 +80,11 @@ void main() {
     await tester.tap(find.text('Read memories'));
     await tester.pumpAndSettle();
     expect(find.text('Memory book'), findsOneWidget);
-    expect(find.text('Keepsakes for Juniper'), findsOneWidget);
+    expect(find.text("JUNIPER'S KEEPSAKES"), findsOneWidget);
+    expect(
+      find.text('The little things I never want to forget.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('return action pops to the root garden route', (tester) async {
