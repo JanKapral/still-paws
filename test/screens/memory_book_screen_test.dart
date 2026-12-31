@@ -198,6 +198,59 @@ void main() {
     );
   });
 
+  testWidgets('memory cards identify each keepsake type', (tester) async {
+    tester.view.physicalSize = const Size(390, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final repository = FakeJournalRepository()
+      ..memorials.add(const Memorial(id: 7, name: 'Juniper'))
+      ..memories.addAll([
+        MemoryEntry(
+          id: 1,
+          memorialId: 7,
+          title: 'A story',
+          occurredOn: DateTime(2024, 1, 1),
+          body: 'A favorite moment.',
+        ),
+        MemoryEntry(
+          id: 2,
+          memorialId: 7,
+          title: 'A letter',
+          occurredOn: DateTime(2024, 1, 2),
+          body: 'Words for Juniper.',
+          kind: MemoryKind.letter,
+        ),
+        MemoryEntry(
+          id: 3,
+          memorialId: 7,
+          title: 'A recipe',
+          occurredOn: DateTime(2024, 1, 3),
+          body: 'A favorite treat.',
+          kind: MemoryKind.recipe,
+        ),
+      ]);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MemoryBookScreen(
+          repository: repository,
+          memorial: repository.memorials.single,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final semantics = tester.ensureSemantics();
+    try {
+      for (final kind in ['Story', 'Letter', 'Recipe']) {
+        expect(find.text(kind), findsOneWidget);
+        expect(find.bySemanticsLabel('Keepsake type: $kind'), findsOneWidget);
+      }
+    } finally {
+      semantics.dispose();
+    }
+  });
+
   testWidgets('edits and deletes a memory after confirmation', (tester) async {
     await useReferenceViewport(tester);
     final repository = FakeJournalRepository()
@@ -324,6 +377,7 @@ void main() {
           title: 'Moss only',
           occurredOn: DateTime(2024, 1, 2),
           body: 'A keepsake for Moss.',
+          kind: MemoryKind.letter,
         ),
       ]);
 
@@ -339,6 +393,8 @@ void main() {
 
     expect(find.text('Juniper only'), findsOneWidget);
     expect(find.text('Moss only'), findsNothing);
+    expect(find.text('Story'), findsOneWidget);
+    expect(find.text('Letter'), findsNothing);
   });
 }
 

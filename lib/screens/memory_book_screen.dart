@@ -185,6 +185,19 @@ class _MemoryBookScreenState extends State<MemoryBookScreen> {
                                 Text(entry.title, style: textTheme.titleLarge),
                                 const SizedBox(height: 8),
                                 Text(entry.body, style: textTheme.bodyLarge),
+                                const SizedBox(height: 8),
+                                Semantics(
+                                  container: true,
+                                  label:
+                                      'Keepsake type: ${_kindLabel(entry.kind)}',
+                                  excludeSemantics: true,
+                                  child: Text(
+                                    _kindLabel(entry.kind),
+                                    style: textTheme.labelSmall?.copyWith(
+                                      color: AppTheme.mutedGreen,
+                                    ),
+                                  ),
+                                ),
                               ],
                             ),
                           ),
@@ -225,4 +238,11 @@ class _MemoryBookScreenState extends State<MemoryBookScreen> {
     ];
     return '${months[date.month - 1]} ${date.day}, ${date.year}';
   }
+
+  String _kindLabel(MemoryKind kind) => switch (kind) {
+    MemoryKind.story => 'Story',
+    MemoryKind.letter => 'Letter',
+    MemoryKind.recipe => 'Recipe',
+    MemoryKind.note => 'Note',
+  };
 }
