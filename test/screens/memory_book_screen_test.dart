@@ -35,6 +35,9 @@ void main() {
       find.text('The little things I never want to forget.'),
       findsOneWidget,
     );
+    expect(find.text('FAVORITE MOMENTS'), findsOneWidget);
+    expect(find.text('00'), findsOneWidget);
+    expect(find.text('The small things stay with us.'), findsOneWidget);
     expect(find.text('No memories yet.'), findsOneWidget);
     expect(find.text('Add a memory'), findsOneWidget);
   });
@@ -106,8 +109,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('The sunny windowsill'), findsOneWidget);
+    expect(find.text('FAVORITE MOMENTS'), findsOneWidget);
+    expect(find.text('01'), findsOneWidget);
     expect(find.text('December 30, 2026'), findsOneWidget);
     expect(find.text('You watched every bird in the garden.'), findsOneWidget);
+    expect(find.text('The small things stay with us.'), findsOneWidget);
     expect(repository.memories.single.memorialId, 7);
   });
 

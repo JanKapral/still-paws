@@ -110,6 +110,25 @@ class _MemoryBookScreenState extends State<MemoryBookScreen> {
                   ),
                 ),
                 const SizedBox(height: 20),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'FAVORITE MOMENTS',
+                        style: textTheme.labelSmall?.copyWith(
+                          color: AppTheme.mutedGreen,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      memories.length.toString().padLeft(2, '0'),
+                      style: textTheme.labelSmall?.copyWith(
+                        color: AppTheme.mutedGreen,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
                 if (memories.isEmpty)
                   Card(
                     child: Padding(
@@ -174,6 +193,13 @@ class _MemoryBookScreenState extends State<MemoryBookScreen> {
                     ),
                   ),
                 ],
+                const SizedBox(height: 24),
+                Center(
+                  child: Text(
+                    'The small things stay with us.',
+                    style: textTheme.bodyMedium,
+                  ),
+                ),
               ],
             );
           },

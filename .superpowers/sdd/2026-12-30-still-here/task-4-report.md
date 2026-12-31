@@ -119,3 +119,28 @@ Exact output:
 ```
 
 The full Flutter test suite also passed (28 tests). `flutter analyze` passed with no issues.
+
+## Review Round 3: Favorite Moments Section
+
+Added the “FAVORITE MOMENTS” header before the empty state or journal cards, with a zero-padded count derived from the selected pet's actual entries. The empty book displays `00`; no sample memories were added. Added the “The small things stay with us.” footer. Tests assert the section, zero/one-entry counts, and footer for both empty and populated books.
+
+Exact focused test command:
+
+```bash
+flutter test --reporter expanded test/screens/memory_book_screen_test.dart
+```
+
+Exact output:
+
+```text
+00:00 +0: loading /Users/honza/Code/copilot-worktrees/still-paws/jankapral-animated-guacamole/test/screens/memory_book_screen_test.dart
+00:00 +0: empty memory book invites an entry
+00:00 +1: memory load errors can be retried
+00:00 +2: adds a dated memory and validates required fields
+00:01 +3: edits and deletes a memory after confirmation
+00:01 +4: failed deletion shows an error and keeps entry for retry
+00:02 +5: one pet memories never appear in another pet book
+00:02 +6: All tests passed!
+```
+
+`flutter analyze` also passed with no issues.
