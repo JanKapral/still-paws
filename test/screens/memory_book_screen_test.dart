@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:still_here/models/memorial.dart';
 import 'package:still_here/models/memory_entry.dart';
 import 'package:still_here/screens/memory_book_screen.dart';
+import 'package:still_here/screens/memory_form_screen.dart';
 
 import '../support/fake_journal_repository.dart';
 
@@ -12,6 +13,20 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
+  }
+
+  Future<void> scrollFormTo(WidgetTester tester, Finder target) async {
+    tester.testTextInput.hide();
+    await tester.pumpAndSettle();
+    final listView = find.descendant(
+      of: find.byType(MemoryFormScreen),
+      matching: find.byType(ListView),
+    );
+    final scrollable = find
+        .descendant(of: listView, matching: find.byType(Scrollable))
+        .first;
+    await tester.scrollUntilVisible(target, 300, scrollable: scrollable);
+    await tester.ensureVisible(target);
   }
 
   testWidgets('empty memory book invites an entry', (tester) async {
@@ -88,6 +103,7 @@ void main() {
     await tester.ensureVisible(find.text('Add a memory'));
     await tester.tap(find.text('Add a memory'));
     await tester.pumpAndSettle();
+    await scrollFormTo(tester, find.text('Save memory'));
     await tester.tap(find.text('Save memory'));
     await tester.pump();
     expect(find.text('Please enter a title.'), findsOneWidget);
@@ -105,6 +121,7 @@ void main() {
       find.byKey(const Key('memory-body-field')),
       'You watched every bird in the garden.',
     );
+    await scrollFormTo(tester, find.text('Save memory'));
     await tester.tap(find.text('Save memory'));
     await tester.pumpAndSettle();
 
@@ -115,6 +132,70 @@ void main() {
     expect(find.text('You watched every bird in the garden.'), findsOneWidget);
     expect(find.text('The small things stay with us.'), findsOneWidget);
     expect(repository.memories.single.memorialId, 7);
+  });
+
+  testWidgets('prompts preserve writing and keepsake kind is saved', (
+    tester,
+  ) async {
+    await useReferenceViewport(tester);
+    final repository = FakeJournalRepository()
+      ..memorials.add(const Memorial(id: 7, name: 'Juniper'));
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MemoryBookScreen(
+          repository: repository,
+          memorial: repository.memorials.single,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add a memory'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('memory-kind-story')), findsOneWidget);
+    expect(find.text('Funny habits'), findsOneWidget);
+    expect(find.text('Favorite places'), findsOneWidget);
+    expect(find.text('Sounds'), findsOneWidget);
+    expect(find.text('Routines'), findsOneWidget);
+    expect(find.text('Firsts'), findsOneWidget);
+
+    await tester.enterText(
+      find.byKey(const Key('memory-body-field')),
+      'My own words stay just as I wrote them.',
+    );
+    await tester.tap(find.byKey(const Key('memory-prompt-funny-habit')));
+    await tester.pumpAndSettle();
+    expect(find.text('What little habit made you smile?'), findsOneWidget);
+    expect(
+      tester
+          .widget<TextFormField>(find.byKey(const Key('memory-body-field')))
+          .controller
+          ?.text,
+      'My own words stay just as I wrote them.',
+    );
+
+    await tester.tap(find.byKey(const Key('memory-kind-letter')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('memory-prompt-letter')));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('What would you like to tell them today?'),
+      findsOneWidget,
+    );
+    await tester.enterText(
+      find.byKey(const Key('memory-title-field')),
+      'A letter for Juniper',
+    );
+    await scrollFormTo(tester, find.text('Save memory'));
+    await tester.tap(find.text('Save memory'));
+    await tester.pumpAndSettle();
+
+    expect(repository.memories.single.kind, MemoryKind.letter);
+    expect(
+      repository.memories.single.body,
+      'My own words stay just as I wrote them.',
+    );
   });
 
   testWidgets('edits and deletes a memory after confirmation', (tester) async {
@@ -148,6 +229,7 @@ void main() {
       find.byKey(const Key('memory-title-field')),
       'A favorite morning',
     );
+    await scrollFormTo(tester, find.text('Save memory'));
     await tester.tap(find.text('Save memory'));
     await tester.pumpAndSettle();
     expect(find.text('A favorite morning'), findsOneWidget);
@@ -155,6 +237,7 @@ void main() {
     await tester.ensureVisible(find.text('A favorite morning'));
     await tester.tap(find.text('A favorite morning'));
     await tester.pumpAndSettle();
+    await scrollFormTo(tester, find.text('Delete memory'));
     await tester.tap(find.text('Delete memory'));
     await tester.pumpAndSettle();
     expect(find.text('Delete this memory?'), findsOneWidget);
@@ -194,6 +277,7 @@ void main() {
 
     await tester.tap(find.text('A quiet morning'));
     await tester.pumpAndSettle();
+    await scrollFormTo(tester, find.text('Delete memory'));
     await tester.tap(find.text('Delete memory'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Delete'));
@@ -207,7 +291,7 @@ void main() {
     expect(repository.memories.single.title, 'A quiet morning');
     expect(find.text('Edit memory'), findsOneWidget);
 
-    await tester.ensureVisible(find.text('Delete memory'));
+    await scrollFormTo(tester, find.text('Delete memory'));
     await tester.tap(find.text('Delete memory'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Delete'));

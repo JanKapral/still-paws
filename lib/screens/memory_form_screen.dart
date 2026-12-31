@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../data/journal_repository.dart';
+import '../data/memory_prompts.dart';
 import '../models/memory_entry.dart';
 
 class MemoryFormScreen extends StatefulWidget {
@@ -26,6 +27,8 @@ class _MemoryFormScreenState extends State<MemoryFormScreen> {
   late final TextEditingController _bodyController;
   bool _isSaving = false;
   String? _saveError;
+  late MemoryKind _kind;
+  MemoryPrompt? _selectedPrompt;
 
   bool get _isEditing => widget.entry != null;
 
@@ -37,6 +40,7 @@ class _MemoryFormScreenState extends State<MemoryFormScreen> {
       text: _dateInput(widget.entry?.occurredOn ?? DateTime.now()),
     );
     _bodyController = TextEditingController(text: widget.entry?.body ?? '');
+    _kind = widget.entry?.kind ?? MemoryKind.story;
   }
 
   @override
@@ -67,6 +71,7 @@ class _MemoryFormScreenState extends State<MemoryFormScreen> {
           title: _titleController.text.trim(),
           occurredOn: occurredOn,
           body: _bodyController.text.trim(),
+          kind: _kind,
         ),
       );
       if (mounted) Navigator.of(context).pop();
@@ -160,6 +165,53 @@ class _MemoryFormScreenState extends State<MemoryFormScreen> {
                 ),
               ),
               const SizedBox(height: 16),
+              Text('Keepsake type', style: textTheme.labelSmall),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                children: MemoryKind.values.map((kind) {
+                  return ChoiceChip(
+                    key: Key('memory-kind-${kind.name}'),
+                    label: Text(_kindLabel(kind)),
+                    selected: _kind == kind,
+                    onSelected: (selected) {
+                      if (!selected) return;
+                      setState(() {
+                        _kind = kind;
+                        _selectedPrompt = null;
+                      });
+                    },
+                  );
+                }).toList(),
+              ),
+              const SizedBox(height: 16),
+              Text('A prompt, if it helps', style: textTheme.labelSmall),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                children: promptsFor(_kind).map((prompt) {
+                  return ActionChip(
+                    key: Key('memory-prompt-${prompt.id}'),
+                    label: Text(prompt.label),
+                    onPressed: () => setState(() {
+                      _selectedPrompt = prompt;
+                    }),
+                  );
+                }).toList(),
+              ),
+              if (_selectedPrompt != null) ...[
+                const SizedBox(height: 8),
+                Card(
+                  key: const Key('memory-prompt-inspiration'),
+                  child: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Text(_selectedPrompt!.text),
+                  ),
+                ),
+              ],
+              const SizedBox(height: 16),
               TextFormField(
                 key: const Key('memory-body-field'),
                 controller: _bodyController,
@@ -218,4 +270,11 @@ class _MemoryFormScreenState extends State<MemoryFormScreen> {
       '${date.year.toString().padLeft(4, '0')}-'
       '${date.month.toString().padLeft(2, '0')}-'
       '${date.day.toString().padLeft(2, '0')}';
+
+  static String _kindLabel(MemoryKind kind) => switch (kind) {
+    MemoryKind.story => 'Story',
+    MemoryKind.letter => 'Letter',
+    MemoryKind.recipe => 'Recipe',
+    MemoryKind.note => 'Note',
+  };
 }
