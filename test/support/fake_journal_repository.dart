@@ -62,6 +62,7 @@ class FakeJournalRepository implements JournalRepository {
         title: entry.title,
         occurredOn: entry.occurredOn,
         body: entry.body,
+        kind: entry.kind,
       ),
     );
     return id;

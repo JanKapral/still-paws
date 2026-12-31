@@ -35,6 +35,7 @@ class SqfliteJournalRepository implements JournalRepository {
       version: journalDatabaseVersion,
       onConfigure: configureJournalDatabase,
       onCreate: createJournalSchema,
+      onUpgrade: upgradeJournalSchema,
     );
     return SqfliteJournalRepository._(database);
   }
