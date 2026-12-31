@@ -35,6 +35,8 @@
 
 ### Task 1: Scaffold the Flutter app and Figma visual foundation
 
+**Design source:** https://www.figma.com/design/L4Z8Z4xMzCHJSBTaH9OgPz/Untitled?node-id=0-1&p=f&t=A7e05ZGIgu727d5v-0
+
 **Files:**
 - Create: Flutter project files via `flutter create --platforms=android,ios .`
 - Create: `lib/main.dart`
