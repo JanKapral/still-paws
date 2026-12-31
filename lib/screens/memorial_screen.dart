@@ -3,7 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import '../data/journal_repository.dart';
 import '../models/memorial.dart';
 import '../theme/app_theme.dart';
+import 'flower_confirmation_screen.dart';
 import 'memorial_form_screen.dart';
+import 'memory_book_screen.dart';
 
 class MemorialScreen extends StatefulWidget {
   const MemorialScreen({
@@ -113,6 +115,7 @@ class _MemorialScreenState extends State<MemorialScreen> {
               return const Center(child: Text('Memorial not found'));
             }
             return _MemorialDetails(
+              repository: widget.repository,
               memorial: memorial,
               onEdit: () => _edit(memorial),
               onDelete: () => _delete(memorial),
@@ -126,11 +129,13 @@ class _MemorialScreenState extends State<MemorialScreen> {
 
 class _MemorialDetails extends StatelessWidget {
   const _MemorialDetails({
+    required this.repository,
     required this.memorial,
     required this.onEdit,
     required this.onDelete,
   });
 
+  final JournalRepository repository;
   final Memorial memorial;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
@@ -192,27 +197,34 @@ class _MemorialDetails extends StatelessWidget {
           ],
           const SizedBox(height: 24),
           ElevatedButton.icon(
-            onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Flowers will be available soon.'),
-                  duration: Duration(seconds: 2),
+            onPressed: () => Navigator.of(context).push<void>(
+              MaterialPageRoute<void>(
+                builder: (_) => FlowerConfirmationScreen(
+                  petName: memorial.name,
+                  onReadMemories: () => Navigator.of(context).push<void>(
+                    MaterialPageRoute<void>(
+                      builder: (_) => MemoryBookScreen(
+                        repository: repository,
+                        memorial: memorial,
+                      ),
+                    ),
+                  ),
                 ),
-              );
-            },
+              ),
+            ),
             icon: const Icon(Icons.local_florist_outlined),
             label: const Text('Leave a flower'),
           ),
           const SizedBox(height: 12),
           OutlinedButton.icon(
-            onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Memories are coming soon.'),
-                  duration: Duration(seconds: 2),
+            onPressed: () => Navigator.of(context).push<void>(
+              MaterialPageRoute<void>(
+                builder: (_) => MemoryBookScreen(
+                  repository: repository,
+                  memorial: memorial,
                 ),
-              );
-            },
+              ),
+            ),
             icon: const Icon(Icons.menu_book_outlined),
             label: const Text('Read memories'),
           ),

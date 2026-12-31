@@ -35,9 +35,7 @@ void main() {
     expect(find.text('MAPLE'), findsNothing);
   });
 
-  testWidgets('memorial actions show feedback without navigating away', (
-    tester,
-  ) async {
+  testWidgets('memorial actions open their pet-specific flows', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -52,19 +50,18 @@ void main() {
 
     await tester.ensureVisible(find.text('Leave a flower'));
     await tester.tap(find.text('Leave a flower'));
-    await tester.pump();
-    expect(find.text('Flowers will be available soon.'), findsOneWidget);
-    expect(find.text('Juniper'), findsWidgets);
-    tester
-        .state<ScaffoldMessengerState>(find.byType(ScaffoldMessenger))
-        .hideCurrentSnackBar();
     await tester.pumpAndSettle();
+    expect(find.text('A daisy for Juniper'), findsOneWidget);
+    expect(find.text('Return to the garden'), findsOneWidget);
+    await tester.tap(find.text('Return to the garden'));
+    await tester.pumpAndSettle();
+    expect(find.text('Juniper'), findsWidgets);
 
     await tester.ensureVisible(find.text('Read memories'));
     await tester.tap(find.text('Read memories'));
-    await tester.pump();
-    expect(find.text('Memories are coming soon.'), findsOneWidget);
-    expect(find.text('Juniper'), findsWidgets);
+    await tester.pumpAndSettle();
+    expect(find.text('Memory book'), findsOneWidget);
+    expect(find.text('Keepsakes for Juniper'), findsOneWidget);
   });
 
   testWidgets('shows a graceful unavailable state for a missing memorial', (
