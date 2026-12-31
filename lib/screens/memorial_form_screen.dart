@@ -25,6 +25,7 @@ class _MemorialFormScreenState extends State<MemorialFormScreen> {
   late final TextEditingController _deathDateController;
   late final TextEditingController _remembranceController;
   String? _dateError;
+  String? _saveError;
   bool _isSaving = false;
 
   bool get _isEditing => widget.memorial != null;
@@ -73,20 +74,35 @@ class _MemorialFormScreenState extends State<MemorialFormScreen> {
       return;
     }
 
-    setState(() => _isSaving = true);
+    setState(() {
+      _isSaving = true;
+      _saveError = null;
+    });
     final memorial = widget.memorial;
-    await widget.repository.saveMemorial(
-      Memorial(
-        id: memorial?.id,
-        name: _nameController.text.trim(),
-        speciesOrBreed: _optionalText(_speciesController.text),
-        birthDate: birthDate,
-        deathDate: deathDate,
-        remembrance: _optionalText(_remembranceController.text),
-      ),
-    );
-    if (mounted) {
-      Navigator.of(context).pop();
+    try {
+      await widget.repository.saveMemorial(
+        Memorial(
+          id: memorial?.id,
+          name: _nameController.text.trim(),
+          speciesOrBreed: _optionalText(_speciesController.text),
+          birthDate: birthDate,
+          deathDate: deathDate,
+          remembrance: _optionalText(_remembranceController.text),
+        ),
+      );
+      if (mounted) {
+        Navigator.of(context).pop();
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(
+          () => _saveError = 'Could not save your memorial. Please try again.',
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isSaving = false);
+      }
     }
   }
 
@@ -174,6 +190,14 @@ class _MemorialFormScreenState extends State<MemorialFormScreen> {
                 ),
               ),
               const SizedBox(height: 24),
+              if (_saveError != null) ...[
+                Text(
+                  _saveError!,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 12),
+              ],
               ElevatedButton(
                 onPressed: _isSaving ? null : _save,
                 child: Text(_isSaving ? 'Saving…' : 'Save memorial'),

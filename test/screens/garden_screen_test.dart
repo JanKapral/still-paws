@@ -35,6 +35,23 @@ void main() {
     expect(find.text('Maple'), findsNothing);
   });
 
+  testWidgets('repository load errors can be retried', (tester) async {
+    await useReferenceViewport(tester);
+    final repository = _RecoveringGardenRepository();
+
+    await tester.pumpWidget(StillHereApp(repository: repository));
+    await tester.pump();
+
+    expect(find.text('Unable to load your garden.'), findsOneWidget);
+    expect(find.text('Try again'), findsOneWidget);
+
+    repository.shouldFail = false;
+    await tester.tap(find.text('Try again'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Add a memorial'), findsOneWidget);
+  });
+
   testWidgets('adding a memorial shows its card in the garden', (tester) async {
     await useReferenceViewport(tester);
     final repository = FakeJournalRepository();
@@ -42,6 +59,7 @@ void main() {
     await tester.pumpWidget(StillHereApp(repository: repository));
     await tester.pumpAndSettle();
 
+    await tester.ensureVisible(find.text('Add a memorial'));
     await tester.tap(find.text('Add a memorial'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('memorial-name-field')), 'Pip');
@@ -118,4 +136,14 @@ void main() {
     expect(find.text('Pip'), findsNothing);
     expect(find.text('Add a memorial'), findsOneWidget);
   });
+}
+
+class _RecoveringGardenRepository extends FakeJournalRepository {
+  bool shouldFail = true;
+
+  @override
+  Future<List<Memorial>> listMemorials() async {
+    if (shouldFail) throw StateError('temporary repository failure');
+    return super.listMemorials();
+  }
 }
