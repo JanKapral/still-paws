@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:still_here/models/memorial.dart';
 import 'package:still_here/screens/flower_confirmation_screen.dart';
 import 'package:still_here/screens/memory_book_screen.dart';
+import 'package:still_here/widgets/daisy_tribute.dart';
 
 import '../support/fake_journal_repository.dart';
 
@@ -43,6 +44,7 @@ void main() {
 
     expect(find.text('A flower for Juniper'), findsOneWidget);
     expect(find.text('A small flower for a life so loved.'), findsOneWidget);
+    expect(find.byType(DaisyTribute), findsOneWidget);
     expect(find.text('JUNIPER'), findsOneWidget);
     expect(find.text('MAPLE'), findsNothing);
     expect(

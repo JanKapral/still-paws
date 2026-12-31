@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../theme/app_theme.dart';
+import '../widgets/daisy_tribute.dart';
 import '../widgets/memorial_artwork.dart';
 
 class FlowerConfirmationScreen extends StatelessWidget {
@@ -34,10 +34,7 @@ class FlowerConfirmationScreen extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(
-                  Icons.local_florist_outlined,
-                  color: AppTheme.terracotta,
-                ),
+                const DaisyTribute(size: 44),
                 const SizedBox(width: 8),
                 Flexible(
                   child: Text(
