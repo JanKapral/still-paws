@@ -6,6 +6,23 @@ import 'package:still_here/data/journal_repository.dart';
 import 'package:still_here/models/memorial.dart';
 import 'package:still_here/models/memory_entry.dart';
 
+Future<File> _createUniqueDatabaseFile() async {
+  final directory = Directory('${Directory.current.path}/test/data');
+  for (var attempt = 0; attempt < 10; attempt++) {
+    final candidate = File(
+      '${directory.path}/journal_reopen_${pid}_${DateTime.now().microsecondsSinceEpoch}_$attempt.sqlite',
+    );
+    try {
+      return await candidate.create(exclusive: true);
+    } on FileSystemException {
+      if (!await candidate.exists()) {
+        rethrow;
+      }
+    }
+  }
+  throw StateError('Could not reserve a unique journal test database file.');
+}
+
 void main() {
   setUpAll(() {
     sqfliteFfiInit();
@@ -137,12 +154,8 @@ void main() {
   });
 
   test('reads saved data after reopening a file-backed database', () async {
-    final path =
-        '${Directory.current.path}/test/data/journal_reopen_test.sqlite';
-    final databaseFile = File(path);
-    if (await databaseFile.exists()) {
-      await databaseFile.delete();
-    }
+    final databaseFile = await _createUniqueDatabaseFile();
+    final path = databaseFile.path;
 
     late SqfliteJournalRepository repository;
     var repositoryIsOpen = false;
